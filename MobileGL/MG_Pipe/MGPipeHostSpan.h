@@ -25,15 +25,14 @@ namespace MobileGL::MG_Pipe {
     // and SegmentTable::Resolve answers it "unknown". Kept so the value is never reused.
     inline constexpr Uint32 kMGHostSpanSegFromServerIndexMirror = 0xFFFFFFFFu;
 
-    struct MGHostSpan {
-        // Field order is chosen so the struct is 32 bytes with natural alignment on both a
-        // 64-bit and a 32-bit host: the pointer and the two 32-bit words fill the first
-        // 16-byte block either way.
+    // Explicit 8-byte alignment keeps the descriptor layout stable on 32-bit x86,
+    // where Uint64 may otherwise have only 4-byte natural alignment.
+    struct alignas(8) MGHostSpan {
         const void* Ptr;
         Uint32 Seg;
         Uint32 Pad0;
-        Uint64 Size;
-        Uint64 Offset;
+        alignas(8) Uint64 Size;
+        alignas(8) Uint64 Offset;
     };
 
     static_assert(sizeof(MGHostSpan) == 32, "MGHostSpan is the 32-byte host-bytes descriptor");
